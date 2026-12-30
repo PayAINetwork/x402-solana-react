@@ -146,14 +146,15 @@ export function useX402Payment(config: PaymentConfig): UseX402PaymentReturn {
           console.log('Payment successful:', result);
         }
 
-        // Extract transaction ID from response (V2 header)
-        const paymentResponse = response.headers.get('PAYMENT-RESPONSE');
+        // Extract transaction ID from the settlement response header (V2, then V1)
+        const paymentResponse =
+          response.headers.get('PAYMENT-RESPONSE') || response.headers.get('X-PAYMENT-RESPONSE');
         let txId = `tx_${Date.now()}`;
 
         if (paymentResponse) {
           try {
             const decoded = JSON.parse(atob(paymentResponse));
-            txId = decoded.transactionId || decoded.signature || txId;
+            txId = decoded.transaction || decoded.transactionId || decoded.signature || txId;
             if (config.verbose) {
               console.log('Payment details:', decoded);
             }
